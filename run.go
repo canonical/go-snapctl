@@ -14,10 +14,17 @@ func run(subcommand string, subargs ...string) (string, error) {
 
 	log.Debugf("Executing 'snapctl %s'\n", strings.Join(args, " "))
 
-	output, err := exec.Command("snapctl", args...).CombinedOutput()
+	return commandResult(exec.Command("snapctl", args...).CombinedOutput())
+}
+
+func commandResult(output []byte, err error) (string, error) {
+	message := strings.TrimSpace(string(output))
 	if err != nil {
-		return "", fmt.Errorf("%w: %s", err, output)
+		if message == "" {
+			return "", err
+		}
+		return "", fmt.Errorf("%w: %s", err, message)
 	}
 
-	return strings.TrimSpace(string(output)), nil
+	return message, nil
 }
